@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanush Kini | Forensic Science & Cyber Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg:      #04050f;
+      --surface: #080b1a;
+      --card:    rgba(12,15,35,0.7);
+      --border:  rgba(139,92,246,0.18);
+      --borderH: rgba(139,92,246,0.55);
+      --v:       #8b5cf6;
+      --v2:      #6d28d9;
+      --rose:    #f43f5e;
+      --cyan:    #22d3ee;
+      --white:   #f0eeff;
+      --muted:   #9b97c0;
+      --head:    'Syne', sans-serif;
+      --body:    'DM Sans', sans-serif;
+      --mono:    'DM Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--body); background: var(--bg); color: var(--white); overflow-x: hidden; cursor: none; }
+
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    #cursor-dot { position:fixed; top:0; left:0; z-index:9999; width:8px; height:8px; border-radius:50%; background:var(--v); pointer-events:none; transform:translate(-50%,-50%); box-shadow:0 0 10px var(--v); transition:transform .08s; }
+    #cursor-ring { position:fixed; top:0; left:0; z-index:9998; width:30px; height:30px; border-radius:50%; border:1.5px solid rgba(139,92,246,.45); pointer-events:none; transform:translate(-50%,-50%); transition:all .18s ease; }
+
+    #bg-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    ::-webkit-scrollbar { width:4px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--v); border-radius:2px; }
+
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:500;
+      padding:0 5vw; height:70px;
+      display:flex; align-items:center; justify-content:space-between;
+      background:rgba(4,5,15,.65); backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:var(--white); }
+    .nav-hex { width:32px; height:32px; background:linear-gradient(135deg,var(--v),var(--v2)); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+    .nav-links { list-style:none; display:flex; gap:4px; align-items:center; }
+    .nav-links a { font-family:'DM Mono',monospace; font-size:11.5px; color:var(--muted); text-decoration:none; padding:7px 14px; border-radius:8px; transition:all .25s; }
+    .nav-links a:hover { color:var(--white); background:rgba(139,92,246,.1); }
+    .nav-cta { background:linear-gradient(135deg,var(--v),var(--v2)) !important; color:#fff !important; font-weight:500 !important; border-radius:8px; }
+    .nav-cta:hover { box-shadow:0 0 22px rgba(139,92,246,.5) !important; transform:translateY(-1px); }
+    .ham { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:4px; }
+    .ham span { display:block; width:22px; height:2px; background:var(--white); border-radius:2px; transition:all .3s; }
+    .mob-nav { display:none; position:fixed; inset:70px 0 0 0; background:rgba(4,5,15,.97); backdrop-filter:blur(20px); z-index:490; flex-direction:column; align-items:center; justify-content:center; gap:30px; }
+    .mob-nav.open { display:flex; }
+    .mob-nav a { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .mob-nav a:hover { color:var(--white); }
+
+    /* ── SECTIONS ── */
+    section { position:relative; z-index:2; }
+    .wrap { max-width:1260px; margin:0 auto; padding:110px 5vw; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.15em; color:var(--v); text-transform:uppercase; margin-bottom:16px; }
+    .eyebrow::before { content:''; display:block; width:26px; height:1px; background:var(--v); }
+    .h2 { font-family:'Syne',sans-serif; font-size:clamp(30px,4vw,50px); font-weight:800; line-height:1.1; letter-spacing:-.5px; color:var(--white); margin-bottom:14px; }
+    .lead { font-size:16px; line-height:1.8; color:var(--muted); max-width:560px; }
+    .grad { background:linear-gradient(90deg,var(--v),var(--rose)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    /* ── HERO ── */
+    #hero { min-height:100vh; display:flex; align-items:center; padding:0 5vw; }
+    .hero-inner { max-width:1260px; margin:0 auto; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; padding-top:72px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px 6px 8px; border:1px solid rgba(139,92,246,.3); border-radius:999px; background:rgba(139,92,246,.07); font-family:'DM Mono',monospace; font-size:11px; color:var(--v); margin-bottom:26px; }
+    .badge-dot { width:6px; height:6px; border-radius:50%; background:var(--v); box-shadow:0 0 8px var(--v); animation:breathe 2s ease-in-out infinite; }
+    @keyframes breathe { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.7);} }
+    .h1 { font-family:'Syne',sans-serif; font-size:clamp(42px,5.5vw,72px); font-weight:800; line-height:1.0; letter-spacing:-1.5px; margin-bottom:22px; }
+    .hero-sub { font-size:17px; line-height:1.82; color:var(--muted); max-width:490px; margin-bottom:38px; }
+    .hero-sub strong { color:var(--white); font-weight:500; }
+    .hero-btns { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn-fill { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--v),var(--v2)); color:#fff; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.06em; font-weight:500; padding:13px 26px; border-radius:10px; text-decoration:none; border:none; cursor:pointer; transition:all .3s; }
+    .btn-fill:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(139,92,246,.45); }
+    .btn-out { display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--borderH); color:var(--white); font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.06em; padding:13px 26px; border-radius:10px; text-decoration:none; background:transparent; cursor:pointer; transition:all .3s; }
+    .btn-out:hover { background:rgba(139,92,246,.1); box-shadow:0 0 20px rgba(139,92,246,.2); }
+    .hero-stats { display:flex; gap:28px; margin-top:48px; padding-top:28px; border-top:1px solid var(--border); flex-wrap:wrap; }
+    .stat-n { font-family:'Syne',sans-serif; font-size:30px; font-weight:800; line-height:1; color:var(--white); }
+    .stat-l { font-family:'DM Mono',monospace; font-size:9.5px; letter-spacing:.1em; color:var(--muted); margin-top:4px; }
+    #hero-canvas { width:100%; height:490px; border-radius:22px; overflow:hidden; position:relative; border:1px solid var(--border); }
+    .hc-glow { position:absolute; inset:0; border-radius:22px; background:radial-gradient(ellipse at center,rgba(139,92,246,.1) 0%,transparent 68%); pointer-events:none; }
+
+    /* ── TICKER ── */
+    .ticker-wrap { position:relative; z-index:2; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:rgba(8,11,26,.6); padding:17px 0; }
+    .ticker-track { display:flex; animation:ticker 30s linear infinite; white-space:nowrap; }
+    @keyframes ticker { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+    .ticker-item { display:inline-flex; align-items:center; gap:9px; padding:0 26px; font-family:'DM Mono',monospace; font-size:11.5px; letter-spacing:.1em; color:var(--muted); }
+    .ticker-item i { color:var(--v); font-size:9px; }
+
+    /* ── ABOUT ── */
+    #about { background:var(--surface); }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:34px; backdrop-filter:blur(12px); transition:border-color .3s; }
+    .card:hover { border-color:var(--borderH); }
+    .avatar-ring { width:76px; height:76px; border-radius:50%; border:2px solid var(--v); display:flex; align-items:center; justify-content:center; margin-bottom:18px; position:relative; box-shadow:0 0 28px rgba(139,92,246,.22); }
+    .avatar-ring::before { content:''; position:absolute; inset:-8px; border-radius:50%; border:1px dashed rgba(139,92,246,.3); animation:spin 12s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .avatar-ring i { font-size:28px; color:var(--v); }
+    .aname { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--white); margin-bottom:3px; }
+    .arole { font-family:'DM Mono',monospace; font-size:10.5px; letter-spacing:.12em; color:var(--v); margin-bottom:18px; }
+    .abio { font-size:14.5px; line-height:1.85; color:var(--muted); }
+    .abio strong { color:var(--white); }
+    .afields { margin-top:26px; display:flex; flex-direction:column; gap:11px; }
+    .af { display:flex; gap:12px; font-size:13.5px; }
+    .afl { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; color:var(--v); min-width:88px; padding-top:2px; }
+    .afv { color:var(--white); line-height:1.5; }
+
+    /* skill bars */
+    .sbars { display:flex; flex-direction:column; gap:16px; }
+    .srow { display:flex; flex-direction:column; gap:6px; }
+    .stop { display:flex; justify-content:space-between; font-size:13px; }
+    .sname { color:var(--white); }
+    .spct { font-family:'DM Mono',monospace; font-size:11px; color:var(--v); }
+    .strack { height:5px; border-radius:999px; background:rgba(139,92,246,.1); overflow:hidden; }
+    .sfill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--v),var(--rose)); transform:scaleX(0); transform-origin:left; animation:fillBar 1.4s cubic-bezier(.25,.46,.45,.94) forwards; }
+    @keyframes fillBar { to{transform:scaleX(1);} }
+
+    /* comp cards */
+    .comp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:76px; }
+    .cc { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:30px 22px; backdrop-filter:blur(12px); transition:all .35s; position:relative; overflow:hidden; }
+    .cc::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--v),var(--rose)); transform:scaleX(0); transform-origin:left; transition:transform .4s; }
+    .cc:hover::before { transform:scaleX(1); }
+    .cc:hover { border-color:var(--borderH); transform:translateY(-6px); box-shadow:0 20px 56px rgba(139,92,246,.1); }
+    .cc-icon { width:50px; height:50px; border-radius:13px; background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.2); display:flex; align-items:center; justify-content:center; margin-bottom:18px; font-size:19px; color:var(--v); transition:all .35s; }
+    .cc:hover .cc-icon { background:rgba(139,92,246,.2); box-shadow:0 0 18px rgba(139,92,246,.3); }
+    .cc-title { font-family:'Syne',sans-serif; font-size:14.5px; font-weight:700; color:var(--white); margin-bottom:9px; }
+    .cc-desc { font-size:13px; line-height:1.7; color:var(--muted); }
+
+    /* ── EXPERIENCE ── */
+    #experience { background:var(--bg); }
+    .exp-timeline { position:relative; margin-top:56px; padding-left:30px; }
+    .exp-timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,var(--v),var(--rose),transparent); }
+    .exp-item { position:relative; margin-bottom:52px; }
+    .exp-dot { position:absolute; left:-37px; top:7px; width:14px; height:14px; border-radius:50%; background:var(--v); border:3px solid var(--bg); box-shadow:0 0 12px var(--v); }
+    .exp-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:30px 34px; backdrop-filter:blur(12px); transition:border-color .3s; }
+    .exp-card:hover { border-color:var(--borderH); }
+    .exp-period { font-family:'DM Mono',monospace; font-size:10.5px; letter-spacing:.1em; color:var(--v); background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.2); padding:4px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; }
+    .exp-title { font-family:'Syne',sans-serif; font-size:21px; font-weight:700; color:var(--white); margin-bottom:3px; }
+    .exp-org { font-size:14px; color:var(--muted); margin-bottom:18px; }
+    .exp-list { list-style:none; display:flex; flex-direction:column; gap:9px; }
+    .exp-list li { display:flex; gap:11px; font-size:14px; color:var(--muted); line-height:1.72; }
+    .exp-list li::before { content:'▸'; color:var(--v); flex-shrink:0; font-size:10px; padding-top:3px; }
+
+    /* ── EDUCATION ── */
+    #education { background:var(--surface); }
+    .edu-grid { display:grid; grid-template-columns:1fr 1.35fr; gap:44px; margin-top:56px; align-items:start; }
+    .edu-list { display:flex; flex-direction:column; gap:14px; }
+    .edu-item { background:var(--card); border:1px solid var(--border); border-radius:15px; padding:24px 26px; border-left:3px solid var(--v); backdrop-filter:blur(12px); transition:all .3s; }
+    .edu-item:hover { border-color:var(--borderH); transform:translateX(6px); }
+    .edu-year { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; color:var(--v); margin-bottom:7px; }
+    .edu-deg { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; color:var(--white); margin-bottom:3px; }
+    .edu-inst { font-size:13px; color:var(--muted); }
+    .cert-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+    .cert { background:var(--card); border:1px solid var(--border); border-radius:13px; padding:19px; text-decoration:none; display:block; backdrop-filter:blur(12px); transition:all .3s; position:relative; overflow:hidden; }
+    .cert:hover { border-color:var(--borderH); transform:translateY(-4px); box-shadow:0 12px 36px rgba(139,92,246,.1); }
+    .cert-icon { width:34px; height:34px; border-radius:9px; background:rgba(139,92,246,.1); display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--v); margin-bottom:11px; }
+    .cert-name { font-family:'Syne',sans-serif; font-size:12.5px; font-weight:700; color:var(--white); margin-bottom:3px; line-height:1.3; }
+    .cert-org { font-size:11px; color:var(--muted); }
+    .cert-ext { position:absolute; top:13px; right:13px; font-size:10px; color:var(--muted); transition:color .3s; }
+    .cert:hover .cert-ext { color:var(--v); }
+    .cert.featured { grid-column:1/-1; border-color:rgba(244,63,94,.25); background:rgba(244,63,94,.03); }
+    .cert.featured:hover { border-color:rgba(244,63,94,.5); }
+    .cert.featured .cert-icon { background:rgba(244,63,94,.1); }
+    .cert.featured .cert-icon i { color:var(--rose); }
+
+    /* ── SKILLS ── */
+    #skills { background:var(--bg); }
+    .skills-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:56px; }
+    .scat { background:var(--card); border:1px solid var(--border); border-radius:17px; padding:26px; backdrop-filter:blur(12px); transition:border-color .3s; }
+    .scat:hover { border-color:var(--borderH); }
+    .scat-head { display:flex; align-items:center; gap:11px; margin-bottom:18px; padding-bottom:15px; border-bottom:1px solid var(--border); }
+    .scat-icon { width:36px; height:36px; border-radius:9px; background:rgba(139,92,246,.1); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--v); }
+    .scat-name { font-family:'Syne',sans-serif; font-size:13.5px; font-weight:700; color:var(--white); }
+    .pills { display:flex; flex-wrap:wrap; gap:7px; }
+    .pill { font-family:'DM Mono',monospace; font-size:10.5px; letter-spacing:.04em; padding:5px 11px; border-radius:999px; border:1px solid var(--border); color:var(--muted); transition:all .25s; }
+    .pill:hover { border-color:var(--v); color:var(--v); background:rgba(139,92,246,.07); }
+
+    /* ── CONTACT ── */
+    #contact { background:var(--surface); }
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:56px; }
+    .contact-info { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:42px; backdrop-filter:blur(12px); }
+    .ctag { font-size:16px; line-height:1.82; color:var(--muted); margin-bottom:38px; }
+    .ctag strong { color:var(--white); }
+    .crow { display:flex; gap:15px; align-items:flex-start; margin-bottom:22px; }
+    .ci-icon { width:42px; height:42px; border-radius:11px; background:rgba(139,92,246,.1); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--v); flex-shrink:0; transition:all .3s; }
+    .crow:hover .ci-icon { background:rgba(139,92,246,.2); border-color:var(--v); }
+    .ci-lbl { font-family:'DM Mono',monospace; font-size:9.5px; letter-spacing:.12em; color:var(--muted); margin-bottom:3px; }
+    .ci-val { font-size:14px; color:var(--white); text-decoration:none; transition:color .2s; }
+    a.ci-val:hover { color:var(--v); }
+    .socs { display:flex; gap:9px; margin-top:32px; }
+    .soc { width:42px; height:42px; border-radius:11px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:16px; text-decoration:none; transition:all .3s; }
+    .soc:hover { border-color:var(--v); color:var(--v); background:rgba(139,92,246,.1); transform:translateY(-3px); box-shadow:0 7px 18px rgba(139,92,246,.2); }
+    .cform { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:42px; backdrop-filter:blur(12px); }
+    .flabel { display:block; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.12em; color:var(--v); margin-bottom:7px; }
+    .fgroup { margin-bottom:18px; }
+    .finput { width:100%; background:rgba(139,92,246,.04); border:1px solid var(--border); border-radius:10px; padding:12px 15px; color:var(--white); font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:all .3s; }
+    .finput:focus { border-color:var(--v); background:rgba(139,92,246,.08); box-shadow:0 0 0 3px rgba(139,92,246,.1); }
+    .finput::placeholder { color:rgba(155,151,192,.35); }
+    textarea.finput { resize:vertical; min-height:108px; }
+    .fbtn { width:100%; padding:14px; background:linear-gradient(135deg,var(--v),var(--v2)); color:#fff; border:none; border-radius:10px; font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.1em; font-weight:500; cursor:pointer; transition:all .3s; }
+    .fbtn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(139,92,246,.4); }
+
+    /* ── FOOTER ── */
+    footer { position:relative; z-index:2; border-top:1px solid var(--border); background:rgba(4,5,15,.8); padding:26px 5vw; }
+    .footer-in { max-width:1260px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    .fcopy { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--muted); }
+    .flinks { display:flex; gap:22px; list-style:none; }
+    .flinks a { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .flinks a:hover { color:var(--white); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity:0; transform:translateY(34px); transition:opacity .75s ease, transform .75s cubic-bezier(.25,.46,.45,.94); }
+    .reveal.in { opacity:1; transform:none; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1024px) {
+      .hero-inner { grid-template-columns:1fr; }
+      #hero-canvas { display:none; }
+      .comp-grid { grid-template-columns:1fr 1fr; }
+      .about-grid { grid-template-columns:1fr; }
+      .edu-grid { grid-template-columns:1fr; }
+      .skills-grid { grid-template-columns:1fr 1fr; }
+      .contact-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:768px) {
+      .nav-links { display:none; }
+      .ham { display:flex; }
+      .comp-grid { grid-template-columns:1fr; }
+      .cert-grid { grid-template-columns:1fr; }
+      .skills-grid { grid-template-columns:1fr; }
+      .hero-stats { flex-wrap:wrap; gap:18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <div class="nav-hex"><i class="fas fa-shield-halved"></i></div>
+    Thanush Kini
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Credentials</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact" class="nav-cta">Let's Connect</a></li>
+  </ul>
+  <button class="ham" id="hamBtn"><span></span><span></span><span></span></button>
+</nav>
+<div class="mob-nav" id="mobNav">
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#experience" onclick="closeMob()">Experience</a>
+  <a href="#education" onclick="closeMob()">Credentials</a>
+  <a href="#skills" onclick="closeMob()">Skills</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="badge reveal"><div class="badge-dot"></div>Forensic Science Undergraduate · Yenepoya University</div>
+      <h1 class="h1 reveal">Decoding<br><span class="grad">Digital Truth</span><br>Since Day One.</h1>
+      <p class="hero-sub reveal">I'm <strong>Thanush Kini</strong> — a forensic scientist specializing in <strong>digital evidence</strong>, <strong>cognitive warfare research</strong>, and <strong>cyber intelligence</strong>. Built to operate at the global law enforcement level.</p>
+      <div class="hero-btns reveal">
+        <a href="#education" class="btn-fill"><i class="fas fa-folder-open"></i> View My Work</a>
+        <a href="#contact" class="btn-out"><i class="fas fa-paper-plane"></i> Get In Touch</a>
+      </div>
+      <div class="hero-stats reveal">
+        <div><div class="stat-n grad">3+</div><div class="stat-l">Years in<br>Forensic Science</div></div>
+        <div><div class="stat-n grad">5</div><div class="stat-l">Certified<br>Courses</div></div>
+        <div><div class="stat-n grad">2</div><div class="stat-l">Active Industry<br>Roles</div></div>
+        <div><div class="stat-n grad">1</div><div class="stat-l">International<br>Conference</div></div>
+      </div>
+    </div>
+    <div id="hero-canvas" class="reveal"><div class="hc-glow"></div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap"><div class="ticker-track" id="ticker"></div></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="reveal">
+        <div class="eyebrow">Profile Overview</div>
+        <h2 class="h2">Who is<br><span class="grad">Thanush Kini?</span></h2>
+        <p class="lead" style="margin-bottom:34px;">A driven investigator at the intersection of digital evidence, law, and the human mind — aspiring to serve at the highest levels of cyber law enforcement.</p>
+        <div class="card">
+          <div class="avatar-ring"><i class="fas fa-user-shield"></i></div>
+          <div class="aname">Thanush Kini</div>
+          <div class="arole">DIGITAL FORENSICS · COGNITIVE WARFARE · CYBER INTELLIGENCE</div>
+          <p class="abio">Driven BSc Forensic Science student seeking a cybercrime internship. Skilled in <strong>digital forensics</strong> (Kali Linux), legal processes, and structured investigation. Motivated to build a career researching <strong>cognitive warfare</strong> and <strong>AI-driven radicalization</strong> — learning from experts to become a future cybercrime officer.</p>
+          <div class="afields">
+            <div class="af"><span class="afl">LOCATION</span><span class="afv">Udupi, Karnataka, India</span></div>
+            <div class="af"><span class="afl">DEGREE</span><span class="afv">BSc Forensic Science, Yenepoya University (2023–2026)</span></div>
+            <div class="af"><span class="afl">SEEKING</span><span class="afv">Cybercrime / Digital Forensics Internship</span></div>
+            <div class="af"><span class="afl">EMAIL</span><span class="afv">thanushkini06@gmail.com</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:.14s">
+        <div class="eyebrow">Competency Index</div>
+        <h2 class="h2">Core <span class="grad">Proficiencies</span></h2>
+        <div class="card" style="margin-top:26px;">
+          <div class="sbars">
+            <div class="srow"><div class="stop"><span class="sname">Digital Forensics (Kali Linux)</span><span class="spct">85%</span></div><div class="strack"><div class="sfill" style="width:85%"></div></div></div>
+            <div class="srow"><div class="stop"><span class="sname">Legal Procedures & Ethics</span><span class="spct">80%</span></div><div class="strack"><div class="sfill" style="width:80%"></div></div></div>
+            <div class="srow"><div class="stop"><span class="sname">Criminal Investigation Methods</span><span class="spct">78%</span></div><div class="strack"><div class="sfill" style="width:78%"></div></div></div>
+            <div class="srow"><div class="stop"><span class="sname">Cognitive & Behavioral Analysis</span><span class="spct">74%</span></div><div class="strack"><div class="sfill" style="width:74%"></div></div></div>
+            <div class="srow"><div class="stop"><span class="sname">QA Testing & Documentation</span><span class="spct">90%</span></div><div class="strack"><div class="sfill" style="width:90%"></div></div></div>
+            <div class="srow"><div class="stop"><span class="sname">OSINT & Threat Intelligence</span><span class="spct">70%</span></div><div class="strack"><div class="sfill" style="width:70%"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="comp-grid">
+      <div class="cc reveal"><div class="cc-icon"><i class="fab fa-linux"></i></div><div class="cc-title">Digital Forensics</div><div class="cc-desc">Evidence acquisition, disk imaging & recovery using Kali Linux. Maintains strict chain-of-custody aligned with law enforcement standards.</div></div>
+      <div class="cc reveal" style="transition-delay:.08s"><div class="cc-icon"><i class="fas fa-gavel"></i></div><div class="cc-title">Legal Procedure</div><div class="cc-desc">Deep understanding of cybercrime law, evidence admissibility, forensic ethics and professional intelligence-level conduct.</div></div>
+      <div class="cc reveal" style="transition-delay:.16s"><div class="cc-icon"><i class="fas fa-magnifying-glass"></i></div><div class="cc-title">Criminal Investigation</div><div class="cc-desc">Trained in OSINT, behavioral analysis and structured investigative methodology — with emphasis on confidentiality and objective inquiry.</div></div>
+      <div class="cc reveal" style="transition-delay:.24s"><div class="cc-icon"><i class="fas fa-brain"></i></div><div class="cc-title">Cognitive Analysis</div><div class="cc-desc">Research focus on AI-driven radicalization and cognitive warfare — bridging psychology with cyber threat intelligence for next-gen security ops.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Professional Operations</div>
+      <h2 class="h2">Field <span class="grad">Experience</span></h2>
+      <p class="lead">Real-world roles that sharpened analytical skills directly applicable to forensic and intelligence-level work.</p>
+    </div>
+    <div class="exp-timeline">
+      <div class="exp-item reveal">
+        <div class="exp-dot"></div>
+        <div class="exp-card">
+          <div class="exp-period"><i class="fas fa-circle" style="font-size:6px;color:var(--v);"></i>Aug 2025 – Present · Active</div>
+          <div class="exp-title">Closed Beta Tester</div>
+          <div class="exp-org">HoYoverse — Global Game Developer</div>
+          <ul class="exp-list">
+            <li>Comprehensive Quality Assurance across complex digital environments, analyzing user interaction patterns at scale and identifying critical vulnerabilities pre-release.</li>
+            <li>Structured bug documentation and reporting pipelines — skills directly transferable to digital forensic investigation and cybercrime evidence reporting.</li>
+            <li>Operated under strict NDA protocols maintaining professional discretion, mirroring chain-of-custody confidentiality standards used in law enforcement.</li>
+            <li>Monthly update cycle analysis — developing systematic analytical reporting skills relevant to cybercrime investigation workflows.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-item reveal" style="transition-delay:.1s">
+        <div class="exp-dot" style="background:var(--rose);box-shadow:0 0 12px var(--rose);"></div>
+        <div class="exp-card">
+          <div class="exp-period" style="color:var(--rose);background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.3);"><i class="fas fa-circle" style="font-size:6px;color:var(--rose);"></i>Sep 2024 – Oct 2024 · Completed</div>
+          <div class="exp-title">Public Beta Tester</div>
+          <div class="exp-org">vivo India — Mobile Technology</div>
+          <ul class="exp-list">
+            <li>Executed extensive test cases and performance monitoring for Funtouch OS 15 across varied device configurations and edge-case scenarios.</li>
+            <li>Contributed detailed feedback reports improving product stability — directly building competency in mobile forensic artifact analysis methodology.</li>
+            <li>Systematic OS behavioral documentation mirroring forensic examination and chain-of-evidence reporting standards.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Academic & Professional</div>
+      <h2 class="h2">Credentials & <span class="grad">Certifications</span></h2>
+    </div>
+    <div class="edu-grid">
+      <div class="reveal">
+        <div class="eyebrow" style="margin-bottom:18px;">Academic Record</div>
+        <div class="edu-list">
+          <div class="edu-item"><div class="edu-year">2023 – 2026 · Current</div><div class="edu-deg">BSc Forensic Science</div><div class="edu-inst">Yenepoya University, Mangaluru</div></div>
+          <div class="edu-item" style="border-left-color:rgba(139,92,246,.35);"><div class="edu-year">2016 – 2023 · Completed</div><div class="edu-deg">Pre University Course (Science)</div><div class="edu-inst">Jawahar Navodaya Vidyalaya, Udupi</div></div>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:.12s">
+        <div class="eyebrow" style="margin-bottom:18px;">Certifications</div>
+        <div class="cert-grid">
+          <a href="https://coursera.org/verify/JGARKX6ZRYB6" target="_blank" class="cert"><i class="fas fa-arrow-up-right-from-square cert-ext"></i><div class="cert-icon"><i class="fas fa-balance-scale"></i></div><div class="cert-name">Challenging Forensic Science</div><div class="cert-org">University of Lausanne (UNIL)</div></a>
+          <div class="cert"><div class="cert-icon"><i class="fas fa-shield-alt"></i></div><div class="cert-name">Cyber Forensics Boot Camp</div><div class="cert-org">Yenepoya University</div></div>
+          <a href="https://coursera.org/verify/7J06CPJ02U6F" target="_blank" class="cert"><i class="fas fa-arrow-up-right-from-square cert-ext"></i><div class="cert-icon"><i class="fab fa-linux"></i></div><div class="cert-name">Kali Linux</div><div class="cert-org">Board Infinity</div></a>
+          <a href="https://coursera.org/verify/SRF1S7OXZAT5" target="_blank" class="cert"><i class="fas fa-arrow-up-right-from-square cert-ext"></i><div class="cert-icon"><i class="fas fa-fingerprint"></i></div><div class="cert-name">Digital Footprint</div><div class="cert-org">University of Edinburgh</div></a>
+          <div class="cert featured"><div class="cert-icon"><i class="fas fa-id-badge"></i></div><div class="cert-name">MIFCON'25 Delegate</div><div class="cert-org">Manipal International Forensic Conference — Selected Delegate 2025</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Technical Arsenal</div>
+      <h2 class="h2">Tools & <span class="grad">Capabilities</span></h2>
+      <p class="lead">A multidisciplinary skill set bridging forensic science, cyber operations, and cognitive threat analysis.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="scat reveal"><div class="scat-head"><div class="scat-icon"><i class="fas fa-terminal"></i></div><div class="scat-name">Forensic Tools</div></div><div class="pills"><span class="pill">Kali Linux</span><span class="pill">Evidence Recovery</span><span class="pill">Disk Imaging</span><span class="pill">File Carving</span><span class="pill">OSINT</span><span class="pill">Metadata Analysis</span></div></div>
+      <div class="scat reveal" style="transition-delay:.07s"><div class="scat-head"><div class="scat-icon"><i class="fas fa-gavel"></i></div><div class="scat-name">Legal & Procedure</div></div><div class="pills"><span class="pill">Cybercrime Law</span><span class="pill">Chain of Custody</span><span class="pill">Evidence Admissibility</span><span class="pill">NDA Compliance</span><span class="pill">Ethics & Conduct</span></div></div>
+      <div class="scat reveal" style="transition-delay:.14s"><div class="scat-head"><div class="scat-icon"><i class="fas fa-brain"></i></div><div class="scat-name">Cognitive Research</div></div><div class="pills"><span class="pill">Cognitive Warfare</span><span class="pill">AI Radicalization</span><span class="pill">Behavioral Analysis</span><span class="pill">Threat Intelligence</span><span class="pill">Psych Profiling</span></div></div>
+      <div class="scat reveal" style="transition-delay:.21s"><div class="scat-head"><div class="scat-icon"><i class="fas fa-laptop-code"></i></div><div class="scat-name">Productivity & QA</div></div><div class="pills"><span class="pill">MS Office Suite</span><span class="pill">Test Case Design</span><span class="pill">Bug Documentation</span><span class="pill">Performance Monitoring</span></div></div>
+      <div class="scat reveal" style="transition-delay:.28s"><div class="scat-head"><div class="scat-icon"><i class="fas fa-globe"></i></div><div class="scat-name">Languages</div></div><div class="pills"><span class="pill">English — Professional</span><span class="pill">Kannada — Native</span><span class="pill">Hindi — Conversational</span><span class="pill">Tulu — Native</span></div></div>
+      <div class="scat reveal" style="transition-delay:.35s"><div class="scat-head"><div class="scat-icon"><i class="fas fa-people-group"></i></div><div class="scat-name">Soft Skills</div></div><div class="pills"><span class="pill">Critical Thinking</span><span class="pill">Attention to Detail</span><span class="pill">Confidentiality</span><span class="pill">Analytical Writing</span><span class="pill">Team Coordination</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center;max-width:580px;margin:0 auto 54px;">
+      <div class="eyebrow" style="justify-content:center;">Let's Connect</div>
+      <h2 class="h2">Open to <span class="grad">Opportunities</span></h2>
+      <p class="lead" style="margin:0 auto;">Available for cybercrime internships, research collaborations, and intelligence-sector roles globally.</p>
+    </div>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <p class="ctag">Ready to bring <strong>analytical precision</strong> and <strong>forensic expertise</strong> to your team. Reach out through any channel below.</p>
+        <div class="crow"><div class="ci-icon"><i class="fas fa-envelope"></i></div><div><div class="ci-lbl">EMAIL</div><a href="mailto:thanushkini06@gmail.com" class="ci-val">thanushkini06@gmail.com</a></div></div>
+        <div class="crow"><div class="ci-icon"><i class="fas fa-phone"></i></div><div><div class="ci-lbl">PHONE</div><a href="tel:+917625032973" class="ci-val">+91 76250 32973</a></div></div>
+        <div class="crow"><div class="ci-icon"><i class="fas fa-location-dot"></i></div><div><div class="ci-lbl">LOCATION</div><span class="ci-val">Udupi, Karnataka, India</span></div></div>
+        <div class="socs">
+          <a href="https://github.com/ThanushKini" target="_blank" class="soc"><i class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/thanushkini" target="_blank" class="soc"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://www.instagram.com/thanush_kini" target="_blank" class="soc"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="cform">
+        <div class="fgroup"><label class="flabel">YOUR NAME</label><input type="text" class="finput" placeholder="Full name" id="cName"></div>
+        <div class="fgroup"><label class="flabel">EMAIL ADDRESS</label><input type="email" class="finput" placeholder="your@email.com" id="cEmail"></div>
+        <div class="fgroup"><label class="flabel">SUBJECT</label><input type="text" class="finput" placeholder="Internship / Collaboration / Other" id="cSubj"></div>
+        <div class="fgroup"><label class="flabel">MESSAGE</label><textarea class="finput" placeholder="Tell me about the opportunity..." id="cMsg"></textarea></div>
+        <button class="fbtn" id="formBtn">Send Message &rarr;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-in">
+    <div class="fcopy">© 2025 Thanush Kini · All rights reserved.</div>
+    <ul class="flinks">
+      <li><a href="#about">About</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Credentials</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+/* CURSOR */
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function tick(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;dot.style.left=mx+'px';dot.style.top=my+'px';ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(tick);})();
+document.querySelectorAll('a,button,.cc,.cert,.pill,.soc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.5)';ring.style.borderColor='rgba(139,92,246,.8)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(139,92,246,.45)';});
+});
+
+/* THREE.JS BACKGROUND */
+(function(){
+  const cvs=document.getElementById('bg-canvas');
+  const R=new THREE.WebGLRenderer({canvas:cvs,alpha:true,antialias:false});
+  R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  R.setSize(innerWidth,innerHeight);
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,800);
+  C.position.z=1;
+  function stars(n,sp,sz,col){const g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=(Math.random()-.5)*sp;g.setAttribute('position',new THREE.BufferAttribute(p,3));return new THREE.Points(g,new THREE.PointsMaterial({size:sz,color:col,transparent:true,opacity:.85,depthWrite:false}));}
+  const s1=stars(4000,200,.22,0xffffff),s2=stars(600,200,.36,0x8b5cf6),s3=stars(200,200,.28,0xf43f5e),s4=stars(180,200,.26,0x22d3ee);
+  S.add(s1,s2,s3,s4);
+  function nebula(col,x,y,z,op){const m=new THREE.Mesh(new THREE.PlaneGeometry(120,80),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.rotation.z=Math.random()*Math.PI;S.add(m);}
+  nebula(0x4c1d95,-30,10,-80,.055);nebula(0x7c3aed,20,-15,-70,.04);nebula(0x991b1b,-5,25,-90,.03);nebula(0x164e63,10,-20,-75,.03);
+  let mx2=0,my2=0;
+  document.addEventListener('mousemove',e=>{mx2=(e.clientX/innerWidth-.5)*2;my2=(e.clientY/innerHeight-.5)*2;});
+  const clk=new THREE.Clock();
+  (function anim(){requestAnimationFrame(anim);const t=clk.getElapsedTime();s1.rotation.y=t*.006;s1.rotation.x=t*.002;s2.rotation.y=t*.009;s3.rotation.y=-t*.007;s4.rotation.y=t*.008;C.position.x+=(mx2*.4-C.position.x)*.02;C.position.y+=(-my2*.4-C.position.y)*.02;R.render(S,C);})();
+  window.addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();});
+})();
+
+/* HERO 3D */
+(function(){
+  const wrap=document.getElementById('hero-canvas');if(!wrap)return;
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W,H);wrap.appendChild(R.domElement);
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,W/H,.1,100);C.position.z=8;
+  S.add(new THREE.AmbientLight(0xffffff,.3));
+  const pl1=new THREE.PointLight(0x8b5cf6,3,30);pl1.position.set(5,4,5);S.add(pl1);
+  const pl2=new THREE.PointLight(0xf43f5e,2,25);pl2.position.set(-5,-3,3);S.add(pl2);
+  const pl3=new THREE.PointLight(0x22d3ee,1.5,20);pl3.position.set(0,5,-4);S.add(pl3);
+  const G=new THREE.Group();S.add(G);
+  // core
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,4),new THREE.MeshStandardMaterial({color:0x2d1458,roughness:.2,metalness:.9,emissive:0x4c1d95,emissiveIntensity:.5}));G.add(core);
+  // wireframe
+  const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45,2),new THREE.MeshBasicMaterial({color:0x8b5cf6,wireframe:true,transparent:true,opacity:.18}));G.add(wire);
+  // rings
+  function ring(r,tube,rx,ry,rz,col){const m=new THREE.Mesh(new THREE.TorusGeometry(r,tube,16,80),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.3,metalness:.7}));m.rotation.set(rx,ry,rz);G.add(m);return m;}
+  const rings=[ring(2.2,.025,Math.PI/2,0,0,0x8b5cf6),ring(2.2,.025,Math.PI/3,Math.PI/4,0,0xf43f5e),ring(2.2,.025,Math.PI/5,Math.PI/2,0,0x22d3ee),ring(3.0,.018,0,0,Math.PI/6,0x7c3aed)];
+  // orb particles
+  const oGeo=new THREE.SphereGeometry(.06,8,8);
+  const oMats=[new THREE.MeshStandardMaterial({color:0xc4b5fd,emissive:0x8b5cf6,emissiveIntensity:1}),new THREE.MeshStandardMaterial({color:0xfda4af,emissive:0xf43f5e,emissiveIntensity:1}),new THREE.MeshStandardMaterial({color:0xa5f3fc,emissive:0x22d3ee,emissiveIntensity:1})];
+  const orbs=[];
+  for(let i=0;i<48;i++){const m=new THREE.Mesh(oGeo,oMats[i%3]);orbs.push({mesh:m,speed:.4+Math.random()*.5,offset:(i/48)*Math.PI*2,r:2.2+Math.random()*.8});G.add(m);}
+  // field particles
+  const fGeo=new THREE.BufferGeometry(),fPos=new Float32Array(300*3);
+  for(let i=0;i<900;i++)fPos[i]=(Math.random()-.5)*12;fGeo.setAttribute('position',new THREE.BufferAttribute(fPos,3));
+  S.add(new THREE.Points(fGeo,new THREE.PointsMaterial({size:.06,color:0x8b5cf6,transparent:true,opacity:.55})));
+  let mxH=0,myH=0;
+  document.addEventListener('mousemove',e=>{mxH=(e.clientX/innerWidth-.5)*.8;myH=(e.clientY/innerHeight-.5)*.8;});
+  const clk=new THREE.Clock();
+  (function anim(){requestAnimationFrame(anim);const t=clk.getElapsedTime();core.rotation.y=t*.35;wire.rotation.y=-t*.2;wire.rotation.x=t*.15;rings.forEach((r,i)=>{r.rotation.z+=.003*(i%2===0?1:-1);});orbs.forEach(o=>{const a=t*o.speed+o.offset;o.mesh.position.x=Math.cos(a)*o.r;o.mesh.position.y=Math.sin(a*.7)*1.8;o.mesh.position.z=Math.sin(a)*o.r*.5;});G.rotation.y+=(.8*mxH-G.rotation.y)*.04;G.rotation.x+=(.5*myH-G.rotation.x)*.04;G.position.y=Math.sin(t*.5)*.15;pl1.position.x=Math.cos(t*.4)*5;pl1.position.z=Math.sin(t*.4)*5;R.render(S,C);})();
+  window.addEventListener('resize',()=>{const W2=wrap.clientWidth;R.setSize(W2,H);C.aspect=W2/H;C.updateProjectionMatrix();});
+})();
+
+/* TICKER */
+const ITEMS=['Digital Forensics','Kali Linux','OSINT','Evidence Recovery','Cyber Intelligence','Cognitive Warfare','Criminal Investigation','Behavioral Analysis','AI Radicalization','Disk Imaging','Chain of Custody','Threat Intelligence','Legal Procedure','Forensic Analysis','Cybercrime Law'];
+const tEl=document.getElementById('ticker');
+const html=ITEMS.map(x=>`<span class="ticker-item"><i class="fas fa-diamond"></i>${x}</span>`).join('');
+tEl.innerHTML=html+html;
+
+/* REVEAL */
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* MOBILE NAV */
+document.getElementById('hamBtn').addEventListener('click',()=>document.getElementById('mobNav').classList.toggle('open'));
+function closeMob(){document.getElementById('mobNav').classList.remove('open');}
+
+/* FORM */
+document.getElementById('formBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('formBtn');
+  btn.textContent='Sending...';btn.style.opacity='.7';
+  setTimeout(()=>{btn.textContent='Message Sent ✓';btn.style.background='linear-gradient(135deg,#059669,#047857)';btn.style.opacity='1';
+    setTimeout(()=>{btn.textContent='Send Message →';btn.style.background='linear-gradient(135deg,var(--v),var(--v2))';},3500);
+  },1400);
+});
+</script>
+</body>
+</html>
