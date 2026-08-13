@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanush Kini | Scrapbook Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Kalam:wght@300;400;700&family=Gochi+Hand&family=Inter:wght@300;400&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fdf6e3;
+            --tape: rgba(211, 197, 164, 0.4);
+            --pencil: #4a4a4a;
+            --accent: #8b5cf6;
+            --bg-purple-deep: #ede9fe; /* Dreamy lavender base */
+        }
+
+        body {
+            background-color: var(--bg-purple-deep);
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(139, 92, 246, 0.1) 1px, transparent 0);
+            background-size: 40px 40px;
+            font-family: 'Kalam', cursive;
+            color: var(--pencil);
+            margin: 0;
+            overflow-x: hidden;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Handmade Background Flowers */
+        .flower-bg {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+            color: #a78bfa;
+            filter: blur(0.5px);
+        }
+
+        /* Animations for "hand-drawn" feel */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg) translateY(0); }
+            50% { transform: rotate(5deg) translateY(-10px); }
+        }
+
+        .scrapbook-page {
+            background: #fffefb;
+            box-shadow: 25px 25px 0px rgba(139, 92, 246, 0.05), 0 20px 50px rgba(0,0,0,0.1);
+            max-width: 700px;
+            margin: 40px auto;
+            position: relative;
+            padding: 60px 40px;
+            border-radius: 4px;
+            z-index: 10;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .tape {
+            position: absolute;
+            width: 100px;
+            height: 30px;
+            background: var(--tape);
+            backdrop-filter: blur(2px);
+            z-index: 20;
+        }
+
+        .tape-tl { top: -15px; left: -30px; transform: rotate(-35deg); }
+        .tape-tr { top: -15px; right: -30px; transform: rotate(35deg); }
+
+        .handwritten-header {
+            font-family: 'Mrs Saint Delafield', cursive;
+            font-size: 4.5rem;
+            color: #2d3436;
+            line-height: 1.1;
+        }
+
+        .sticky-note {
+            background: #fff9c4;
+            padding: 20px;
+            transform: rotate(2deg);
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.05);
+            margin: 20px 0;
+            border-left: 5px solid #fbc02d;
+        }
+
+        .photo-frame {
+            background: white;
+            padding: 15px 15px 45px 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transform: rotate(-3deg);
+            border: 1px solid #eee;
+            display: inline-block;
+            position: relative;
+        }
+
+        .doodle-sticker {
+            position: absolute;
+            font-family: 'Gochi Hand', cursive;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .heart-beat {
+            animation: heart-pulse 2s infinite;
+        }
+
+        @keyframes heart-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .scribble {
+            font-family: 'Gochi Hand', cursive;
+            color: var(--accent);
+            opacity: 0.85;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fef3c7 0%, #fef3c7 100%);
+            padding: 0 2px;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 1s ease-out;
+        }
+
+        .fade-in.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sticker-text {
+            background: #fef08a;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transform: rotate(-5deg);
+            display: inline-block;
+            font-size: 0.9rem;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Space for Flower Doodles -->
+    <div id="flower-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- MAIN SCRAPBOOK CONTENT -->
+    <div id="main-content">
+        <div class="scrapbook-page">
+            <div class="tape tape-tl"></div>
+            <div class="tape tape-tr"></div>
+
+            <!-- Cute doodles in margins -->
+            <div class="doodle-sticker top-10 right-10 text-4xl transform rotate-12">🔍</div>
+            <div class="doodle-sticker top-32 -left-8 text-3xl transform -rotate-12">💻</div>
+            <div class="doodle-sticker bottom-40 -right-4 text-3xl transform rotate-45">🛡️</div>
+
+            <!-- Header -->
+            <header class="text-center mb-12 fade-in active">
+                <h1 class="handwritten-header mb-2">Thanush Kini</h1>
+                <p class="scribble text-2xl">Aspiring Digital Forensics Professional.</p>
+            </header>
+
+            <!-- Content -->
+            <main class="relative">
+                
+                <section class="fade-in">
+                    <p>
+                        Hello! I am a BSc Forensic Science student at <span class="highlight">Yenepoya University</span> with a strong focus on digital forensics and the psychological aspects of cybercrime.
+                    </p>
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="sticker-text">Location: Mangaluru, India 📍</span>
+                        <span class="sticker-text" style="background:#e9d5ff;">Class of 2026 🎓</span>
+                    </div>
+                    <p>
+                        My academic interests lie in understanding Cognitive Warfare, Psychological Operations, and how AI and algorithms are used to drive radicalization.
+                    </p>
+                </section>
+
+                <div class="flex justify-center my-10 fade-in">
+                    <div class="photo-frame">
+                        <div class="w-48 h-48 bg-purple-50 flex items-center justify-center text-purple-300 relative overflow-hidden">
+                            <!-- Magnifying Glass Doodle -->
+                            <svg viewBox="0 0 100 100" class="w-32 h-32 text-purple-400 opacity-60">
+                                <circle cx="45" cy="45" r="22" fill="none" stroke="currentColor" stroke-width="4"/>
+                                <line x1="60" y1="60" x2="80" y2="80" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                                <path d="M 35 45 Q 45 35 55 45" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/>
+                            </svg>
+                            <div class="absolute bottom-2 text-[10px] text-purple-400 font-sans tracking-widest">EVIDENCE #01</div>
+                        </div>
+                        <div class="absolute -bottom-2 -right-4 scribble text-xl rotate-12">Me investigating!</div>
+                    </div>
+                </div>
+
+                <section class="fade-in">
+                    <p class="scribble text-3xl mb-4 text-center">My Work History</p>
+                    
+                    <div class="sticky-note fade-in">
+                        <p class="m-0 font-bold text-lg">CEN Police Station, Mangaluru</p>
+                        <p class="m-0 italic text-sm text-gray-600">Student Intern (Mar '26 - Apr '26)</p>
+                        <p class="mt-2 mb-0">Assisting with real-world cybercrime investigations and applying digital forensics principles.</p>
+                    </div>
+
+                    <div class="sticky-note fade-in" style="transform: rotate(-1deg); background: #e0f2fe; border-left-color: #38bdf8;">
+                        <p class="m-0 font-bold text-lg">Code F Solutions Pvt Ltd</p>
+                        <p class="m-0 italic text-sm text-gray-600">Internship Trainee (Jan '26 - Feb '26)</p>
+                        <p class="mt-2 mb-0">Hands-on experience in Fingerprint Examination, Crime Scene Investigation (CSI), and Questioned Document Analysis.</p>
+                    </div>
+                </section>
+
+                <section class="fade-in pt-10">
+                    <div class="my-10 flex flex-col gap-4 bg-purple-50 p-6 rounded-lg border border-purple-100 relative">
+                        <div class="absolute -top-4 right-4 text-2xl heart-beat">💡</div>
+                        <p class="m-0 text-purple-800 font-bold text-xl font-sans">Areas of Familiarity:</p>
+                        <div class="flex flex-wrap gap-3 mt-2">
+                            <span class="sticker-text bg-green-200 transform rotate-2">Digital Forensics</span>
+                            <span class="sticker-text bg-pink-200 transform -rotate-3">OSINT</span>
+                            <span class="sticker-text bg-blue-200 transform rotate-1">Threat Management</span>
+                            <span class="sticker-text bg-yellow-200 transform -rotate-2">Kali Linux</span>
+                            <span class="sticker-text bg-orange-200 transform rotate-3">Fingerprint Analysis</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="fade-in border-t border-dashed border-slate-200 pt-10 relative">
+                    <div class="doodle-sticker -top-4 left-1/2 text-2xl">☕</div>
+                    <p class="scribble text-3xl mb-4">Let's Connect!</p>
+                    <p>
+                        I am actively looking for internship opportunities to gain practical experience in <span class="underline decoration-purple-300">digital forensics</span> and cybersecurity.
+                    </p>
+                    <p>
+                        If you have an opportunity for a dedicated student eager to learn, please feel free to reach out to me!
+                    </p>
+                    
+                    <div class="mt-6 font-sans bg-gray-50 p-4 rounded border border-gray-100">
+                        <p class="m-0 text-sm tracking-wide text-gray-600">
+                            <strong>Email:</strong> <a href="mailto:thanushkini06@gmail.com" class="text-purple-600 hover:underline">thanushkini06@gmail.com</a><br>
+                            <strong>Phone:</strong> +91 76250 32973<br>
+                            <strong>GitHub:</strong> <a href="https://github.com/ThanushKini" target="_blank" class="text-purple-600 hover:underline">ThanushKini</a>
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Final Doodles -->
+                <footer class="mt-20 flex justify-between items-end fade-in">
+                    <div class="opacity-40">
+                        <svg width="100" height="60" viewBox="0 0 100 60">
+                            <circle cx="30" cy="30" r="5" fill="#c084fc"/>
+                            <circle cx="30" cy="20" r="5" fill="#e9d5ff"/>
+                            <circle cx="40" cy="30" r="5" fill="#e9d5ff"/>
+                            <circle cx="30" cy="40" r="5" fill="#e9d5ff"/>
+                            <circle cx="20" cy="30" r="5" fill="#e9d5ff"/>
+                            <path d="M30 40 Q 30 60 40 55" stroke="#6b21a8" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="text-right">
+                        <p class="handwritten-header text-4xl mb-0">Thanush Kini</p>
+                        <p class="text-sm opacity-50 font-sans tracking-widest mt-2 uppercase">2026 Portfolio</p>
+                    </div>
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Reveal elements on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        function checkScroll() {
+            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+        }
+
+        // Draw wobbly handmade flowers in the background
+        function drawBackgroundFlowers() {
+            const container = document.getElementById('flower-container');
+            const flowerCount = 12;
+            
+            for (let i = 0; i < flowerCount; i++) {
+                const flower = document.createElement('div');
+                flower.className = 'flower-bg';
+                const size = Math.random() * 100 + 100;
+                const top = Math.random() * 100;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const swayDuration = 5 + Math.random() * 5;
+                
+                flower.style.width = `${size}px`;
+                flower.style.height = `${size}px`;
+                flower.style.top = `${top}%`;
+                flower.style.left = `${left}%`;
+                flower.style.animation = `sway ${swayDuration}s ease-in-out infinite alternate`;
+                flower.style.animationDelay = `${delay}s`;
+                
+                // Simple wobbly handmade flower SVG
+                flower.innerHTML = `
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 50 Q 60 20 80 30 Q 90 50 70 60 Q 90 80 70 90 Q 50 70 30 90 Q 10 80 30 60 Q 10 40 30 30 Q 40 20 50 50 Z" 
+                              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <circle cx="50" cy="55" r="5" stroke="currentColor" stroke-width="1" />
+                        <path d="M50 60 Q 55 75 50 95" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
+                    </svg>
+                `;
+                
+                container.appendChild(flower);
+            }
+
+            // Add some smaller "sparkle" doodles
+            for (let j = 0; j < 20; j++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'absolute text-purple-300 opacity-30';
+                sparkle.style.top = `${Math.random() * 100}%`;
+                sparkle.style.left = `${Math.random() * 100}%`;
+                sparkle.style.fontSize = `${Math.random() * 20 + 10}px`;
+                sparkle.innerText = Math.random() > 0.5 ? '✦' : '✧';
+                container.appendChild(sparkle);
+            }
+        }
+
+        window.onload = () => {
+            const page = document.querySelector('.scrapbook-page');
+            page.style.transform = `rotate(${(Math.random() - 0.5) * 1}deg)`;
+            drawBackgroundFlowers();
+            checkScroll();
+        }
+    </script>
+</body>
+</html>
