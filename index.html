@@ -1,344 +1,788 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thanush Kini | Scrapbook Portfolio</title>
+    <title>Thanush Kini | Nanoscience & Aerospace Portfolio</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Kalam:wght@300;400;700&family=Gochi+Hand&family=Inter:wght@300;400&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        nano: {
+                            900: '#030712',
+                            800: '#0f172a',
+                            700: '#1e293b',
+                            accent: '#06b6d4', // Cyan
+                            glow: '#38bdf8',  // Light Blue
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Glassmorphism & Effects -->
     <style>
-        :root {
-            --bg: #fdf6e3;
-            --tape: rgba(211, 197, 164, 0.4);
-            --pencil: #4a4a4a;
-            --accent: #8b5cf6;
-            --bg-purple-deep: #ede9fe; /* Dreamy lavender base */
-        }
-
         body {
-            background-color: var(--bg-purple-deep);
-            background-image: 
-                radial-gradient(circle at 2px 2px, rgba(139, 92, 246, 0.1) 1px, transparent 0);
-            background-size: 40px 40px;
-            font-family: 'Kalam', cursive;
-            color: var(--pencil);
-            margin: 0;
+            background-color: #030712;
+            color: #f8fafc;
             overflow-x: hidden;
-            padding: 20px;
-            min-height: 100vh;
         }
-
-        /* Handmade Background Flowers */
-        .flower-bg {
+        
+        /* 3D Canvas Background */
+        #canvas-container {
             position: fixed;
-            pointer-events: none;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
             z-index: -1;
-            opacity: 0.3;
-            color: #a78bfa;
-            filter: blur(0.5px);
+            background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
         }
 
-        /* Animations for "hand-drawn" feel */
-        @keyframes sway {
-            0%, 100% { transform: rotate(-5deg) translateY(0); }
-            50% { transform: rotate(5deg) translateY(-10px); }
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
         }
 
-        .scrapbook-page {
-            background: #fffefb;
-            box-shadow: 25px 25px 0px rgba(139, 92, 246, 0.05), 0 20px 50px rgba(0,0,0,0.1);
-            max-width: 700px;
-            margin: 40px auto;
-            position: relative;
-            padding: 60px 40px;
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(6, 182, 212, 0.15);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.3);
+        }
+
+        /* Neon Text Glow */
+        .text-glow {
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
             border-radius: 4px;
-            z-index: 10;
-            border: 1px solid rgba(0,0,0,0.02);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
         }
 
-        .tape {
-            position: absolute;
-            width: 100px;
-            height: 30px;
-            background: var(--tape);
-            backdrop-filter: blur(2px);
-            z-index: 20;
-        }
-
-        .tape-tl { top: -15px; left: -30px; transform: rotate(-35deg); }
-        .tape-tr { top: -15px; right: -30px; transform: rotate(35deg); }
-
-        .handwritten-header {
-            font-family: 'Mrs Saint Delafield', cursive;
-            font-size: 4.5rem;
-            color: #2d3436;
-            line-height: 1.1;
-        }
-
-        .sticky-note {
-            background: #fff9c4;
-            padding: 20px;
-            transform: rotate(2deg);
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.05);
-            margin: 20px 0;
-            border-left: 5px solid #fbc02d;
-        }
-
-        .photo-frame {
-            background: white;
-            padding: 15px 15px 45px 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            transform: rotate(-3deg);
-            border: 1px solid #eee;
-            display: inline-block;
-            position: relative;
-        }
-
-        .doodle-sticker {
-            position: absolute;
-            font-family: 'Gochi Hand', cursive;
-            pointer-events: none;
-            opacity: 0.8;
-        }
-
-        .heart-beat {
-            animation: heart-pulse 2s infinite;
-        }
-
-        @keyframes heart-pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-
-        .scribble {
-            font-family: 'Gochi Hand', cursive;
-            color: var(--accent);
-            opacity: 0.85;
-        }
-
-        p {
-            line-height: 1.8;
-            margin-bottom: 1.5rem;
-            font-size: 1.2rem;
-        }
-
-        .highlight {
-            background: linear-gradient(120deg, #fef3c7 0%, #fef3c7 100%);
-            padding: 0 2px;
-        }
-
-        .fade-in {
+        /* Intersection Observer Reveal Classes */
+        .reveal {
             opacity: 0;
-            transform: translateY(10px);
-            transition: all 1s ease-out;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
         }
-
-        .fade-in.active {
+        .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
 
-        .sticker-text {
-            background: #fef08a;
-            padding: 2px 8px;
-            border-radius: 4px;
-            transform: rotate(-5deg);
-            display: inline-block;
-            font-size: 0.9rem;
-            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        /* Timeline styling */
+        .timeline-dot {
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
         }
     </style>
 </head>
-<body>
+<body class="font-sans antialiased relative">
 
-    <!-- Background Space for Flower Doodles -->
-    <div id="flower-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+<!-- Background Canvas for Three.js -->
+<div id="canvas-container"></div>
 
-    <!-- MAIN SCRAPBOOK CONTENT -->
-    <div id="main-content">
-        <div class="scrapbook-page">
-            <div class="tape tape-tl"></div>
-            <div class="tape tape-tr"></div>
-
-            <!-- Cute doodles in margins -->
-            <div class="doodle-sticker top-10 right-10 text-4xl transform rotate-12">🔍</div>
-            <div class="doodle-sticker top-32 -left-8 text-3xl transform -rotate-12">💻</div>
-            <div class="doodle-sticker bottom-40 -right-4 text-3xl transform rotate-45">🛡️</div>
-
-            <!-- Header -->
-            <header class="text-center mb-12 fade-in active">
-                <h1 class="handwritten-header mb-2">Thanush Kini</h1>
-                <p class="scribble text-2xl">Aspiring Digital Forensics Professional.</p>
-            </header>
-
-            <!-- Content -->
-            <main class="relative">
-                
-                <section class="fade-in">
-                    <p>
-                        Hello! I am a BSc Forensic Science student at <span class="highlight">Yenepoya University</span> with a strong focus on digital forensics and the psychological aspects of cybercrime.
-                    </p>
-                    <div class="flex items-center gap-2 mb-4">
-                        <span class="sticker-text">Location: Mangaluru, India 📍</span>
-                        <span class="sticker-text" style="background:#e9d5ff;">Class of 2026 🎓</span>
-                    </div>
-                    <p>
-                        My academic interests lie in understanding Cognitive Warfare, Psychological Operations, and how AI and algorithms are used to drive radicalization.
-                    </p>
-                </section>
-
-                <div class="flex justify-center my-10 fade-in">
-                    <div class="photo-frame">
-                        <div class="w-48 h-48 bg-purple-50 flex items-center justify-center text-purple-300 relative overflow-hidden">
-                            <!-- Magnifying Glass Doodle -->
-                            <svg viewBox="0 0 100 100" class="w-32 h-32 text-purple-400 opacity-60">
-                                <circle cx="45" cy="45" r="22" fill="none" stroke="currentColor" stroke-width="4"/>
-                                <line x1="60" y1="60" x2="80" y2="80" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-                                <path d="M 35 45 Q 45 35 55 45" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/>
-                            </svg>
-                            <div class="absolute bottom-2 text-[10px] text-purple-400 font-sans tracking-widest">EVIDENCE #01</div>
-                        </div>
-                        <div class="absolute -bottom-2 -right-4 scribble text-xl rotate-12">Me investigating!</div>
-                    </div>
+<!-- Navigation -->
+<nav class="fixed w-full z-50 glass-panel border-b-0 border-white/5 transition-all duration-300" id="navbar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <div class="flex-shrink-0">
+                <a href="#" class="font-space font-bold text-xl tracking-wider text-white flex items-center gap-2">
+                    <i class="fa-solid fa-atom text-nano-accent animate-spin-slow" style="animation-duration: 4s;"></i>
+                    Thanush Kini
+                </a>
+            </div>
+            <div class="hidden md:block">
+                <div class="ml-10 flex items-baseline space-x-8">
+                    <a href="#about" class="hover:text-nano-accent text-gray-300 px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                    <a href="#experience" class="hover:text-nano-accent text-gray-300 px-3 py-2 rounded-md text-sm font-medium transition-colors">Experience</a>
+                    <a href="#education" class="hover:text-nano-accent text-gray-300 px-3 py-2 rounded-md text-sm font-medium transition-colors">Education</a>
+                    <a href="#contact" class="bg-nano-accent/10 text-nano-accent border border-nano-accent/30 hover:bg-nano-accent hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-all">Contact Me</a>
                 </div>
-
-                <section class="fade-in">
-                    <p class="scribble text-3xl mb-4 text-center">My Work History</p>
-                    
-                    <div class="sticky-note fade-in">
-                        <p class="m-0 font-bold text-lg">CEN Police Station, Mangaluru</p>
-                        <p class="m-0 italic text-sm text-gray-600">Student Intern (Mar '26 - Apr '26)</p>
-                        <p class="mt-2 mb-0">Assisting with real-world cybercrime investigations and applying digital forensics principles.</p>
-                    </div>
-
-                    <div class="sticky-note fade-in" style="transform: rotate(-1deg); background: #e0f2fe; border-left-color: #38bdf8;">
-                        <p class="m-0 font-bold text-lg">Code F Solutions Pvt Ltd</p>
-                        <p class="m-0 italic text-sm text-gray-600">Internship Trainee (Jan '26 - Feb '26)</p>
-                        <p class="mt-2 mb-0">Hands-on experience in Fingerprint Examination, Crime Scene Investigation (CSI), and Questioned Document Analysis.</p>
-                    </div>
-                </section>
-
-                <section class="fade-in pt-10">
-                    <div class="my-10 flex flex-col gap-4 bg-purple-50 p-6 rounded-lg border border-purple-100 relative">
-                        <div class="absolute -top-4 right-4 text-2xl heart-beat">💡</div>
-                        <p class="m-0 text-purple-800 font-bold text-xl font-sans">Areas of Familiarity:</p>
-                        <div class="flex flex-wrap gap-3 mt-2">
-                            <span class="sticker-text bg-green-200 transform rotate-2">Digital Forensics</span>
-                            <span class="sticker-text bg-pink-200 transform -rotate-3">OSINT</span>
-                            <span class="sticker-text bg-blue-200 transform rotate-1">Threat Management</span>
-                            <span class="sticker-text bg-yellow-200 transform -rotate-2">Kali Linux</span>
-                            <span class="sticker-text bg-orange-200 transform rotate-3">Fingerprint Analysis</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="fade-in border-t border-dashed border-slate-200 pt-10 relative">
-                    <div class="doodle-sticker -top-4 left-1/2 text-2xl">☕</div>
-                    <p class="scribble text-3xl mb-4">Let's Connect!</p>
-                    <p>
-                        I am actively looking for internship opportunities to gain practical experience in <span class="underline decoration-purple-300">digital forensics</span> and cybersecurity.
-                    </p>
-                    <p>
-                        If you have an opportunity for a dedicated student eager to learn, please feel free to reach out to me!
-                    </p>
-                    
-                    <div class="mt-6 font-sans bg-gray-50 p-4 rounded border border-gray-100">
-                        <p class="m-0 text-sm tracking-wide text-gray-600">
-                            <strong>Email:</strong> <a href="mailto:thanushkini06@gmail.com" class="text-purple-600 hover:underline">thanushkini06@gmail.com</a><br>
-                            <strong>Phone:</strong> +91 76250 32973<br>
-                            <strong>GitHub:</strong> <a href="https://github.com/ThanushKini" target="_blank" class="text-purple-600 hover:underline">ThanushKini</a>
-                        </p>
-                    </div>
-                </section>
-
-                <!-- Final Doodles -->
-                <footer class="mt-20 flex justify-between items-end fade-in">
-                    <div class="opacity-40">
-                        <svg width="100" height="60" viewBox="0 0 100 60">
-                            <circle cx="30" cy="30" r="5" fill="#c084fc"/>
-                            <circle cx="30" cy="20" r="5" fill="#e9d5ff"/>
-                            <circle cx="40" cy="30" r="5" fill="#e9d5ff"/>
-                            <circle cx="30" cy="40" r="5" fill="#e9d5ff"/>
-                            <circle cx="20" cy="30" r="5" fill="#e9d5ff"/>
-                            <path d="M30 40 Q 30 60 40 55" stroke="#6b21a8" fill="none"/>
-                        </svg>
-                    </div>
-                    <div class="text-right">
-                        <p class="handwritten-header text-4xl mb-0">Thanush Kini</p>
-                        <p class="text-sm opacity-50 font-sans tracking-widest mt-2 uppercase">2026 Portfolio</p>
-                    </div>
-                </footer>
-            </main>
+            </div>
+            <!-- Mobile menu button -->
+            <div class="-mr-2 flex md:hidden">
+                <button type="button" id="mobile-menu-btn" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
         </div>
     </div>
+    <!-- Mobile Menu -->
+    <div class="md:hidden hidden bg-nano-900/95 backdrop-blur-xl border-b border-white/10 absolute w-full" id="mobile-menu">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <a href="#about" class="text-gray-300 hover:text-nano-accent block px-3 py-2 rounded-md text-base font-medium mobile-link">About</a>
+            <a href="#experience" class="text-gray-300 hover:text-nano-accent block px-3 py-2 rounded-md text-base font-medium mobile-link">Experience</a>
+            <a href="#education" class="text-gray-300 hover:text-nano-accent block px-3 py-2 rounded-md text-base font-medium mobile-link">Education</a>
+            <a href="#contact" class="text-nano-accent block px-3 py-2 rounded-md text-base font-medium mobile-link">Contact Me</a>
+        </div>
+    </div>
+</nav>
 
-    <script>
-        // Reveal elements on scroll
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, { threshold: 0.1 });
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <!-- Decorative glowing orbs -->
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-nano-accent/20 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center flex flex-col items-center">
+        <div class="relative w-32 h-32 md:w-40 md:h-40 mb-6 rounded-full p-1 bg-gradient-to-tr from-nano-accent to-blue-600 shadow-[0_0_30px_rgba(6,182,212,0.3)] animate-fade-in-up">
+            <!-- Replace the src below with your actual profile picture URL -->
+            <img src="thanushkini.jpg" alt="Thanush Kini Profile" class="w-full h-full object-cover rounded-full border-4 border-nano-900">
+        </div>
 
-        function checkScroll() {
-            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-        }
+        <div class="inline-block mb-4 px-4 py-1.5 rounded-full border border-nano-accent/30 bg-nano-accent/10 backdrop-blur-sm text-nano-accent text-sm font-space tracking-wide animate-fade-in-up">
+            <i class="fa-solid fa-rocket mr-2"></i> M.Sc. Nanotechnology Student @ NFSU
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-space font-bold tracking-tight text-white mb-6 leading-tight">
+            Thanush <span class="text-transparent bg-clip-text bg-gradient-to-r from-nano-accent to-blue-500 text-glow">Kini</span>
+        </h1>
+        
+        <p class="mt-4 text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto font-light leading-relaxed mb-10">
+            Exploring <span class="text-white font-medium">Aerospace</span>, <span class="text-white font-medium">Defense Applications</span> & <span class="text-white font-medium">Nanoscience</span>. Bridging the gap between analytical forensics and deep space environments.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <a href="#about" class="px-8 py-3.5 bg-nano-accent text-nano-900 font-bold rounded-full hover:bg-white hover:text-nano-900 transition-all duration-300 shadow-[0_0_20px_rgba(6,182,212,0.4)]">
+                Explore My Work
+            </a>
+            <!-- Reference to requested resume file -->
+            <a href="Profile (5).pdf" download="Profile (5).pdf" class="px-8 py-3.5 bg-transparent border border-gray-500 text-gray-300 font-medium rounded-full hover:border-nano-accent hover:text-nano-accent transition-all duration-300 flex items-center gap-2 group">
+                <i class="fa-solid fa-file-pdf group-hover:text-nano-accent transition-colors"></i> Resume: Profile (5).pdf
+            </a>
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce flex flex-col items-center opacity-60">
+            <span class="text-xs text-gray-400 font-space tracking-widest mb-2 uppercase">Discover</span>
+            <i class="fa-solid fa-chevron-down text-nano-accent"></i>
+        </div>
+    </div>
+</section>
 
-        // Draw wobbly handmade flowers in the background
-        function drawBackgroundFlowers() {
-            const container = document.getElementById('flower-container');
-            const flowerCount = 12;
+<!-- About Section -->
+<section id="about" class="py-24 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-3xl md:text-5xl font-space font-bold text-white mb-4">Core <span class="text-nano-accent">Trajectory</span></h2>
+            <div class="h-1 w-20 bg-nano-accent mx-auto rounded-full"></div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             
-            for (let i = 0; i < flowerCount; i++) {
-                const flower = document.createElement('div');
-                flower.className = 'flower-bg';
-                const size = Math.random() * 100 + 100;
-                const top = Math.random() * 100;
-                const left = Math.random() * 100;
-                const delay = Math.random() * 5;
-                const swayDuration = 5 + Math.random() * 5;
-                
-                flower.style.width = `${size}px`;
-                flower.style.height = `${size}px`;
-                flower.style.top = `${top}%`;
-                flower.style.left = `${left}%`;
-                flower.style.animation = `sway ${swayDuration}s ease-in-out infinite alternate`;
-                flower.style.animationDelay = `${delay}s`;
-                
-                // Simple wobbly handmade flower SVG
-                flower.innerHTML = `
-                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M50 50 Q 60 20 80 30 Q 90 50 70 60 Q 90 80 70 90 Q 50 70 30 90 Q 10 80 30 60 Q 10 40 30 30 Q 40 20 50 50 Z" 
-                              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                        <circle cx="50" cy="55" r="5" stroke="currentColor" stroke-width="1" />
-                        <path d="M50 60 Q 55 75 50 95" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" />
-                    </svg>
-                `;
-                
-                container.appendChild(flower);
-            }
+            <!-- Photo Column -->
+            <div class="lg:col-span-4 reveal h-full">
+                <div class="relative h-full min-h-[350px] rounded-3xl overflow-hidden glass-panel group border border-nano-accent/30">
+                    <!-- Replace the src below with a photo of you working, in a lab, etc. -->
+                    <img src="https://placehold.co/600x800/0f172a/06b6d4?text=Your+Photo" alt="Thanush Working" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-nano-900 via-nano-900/40 to-transparent"></div>
+                    <div class="absolute bottom-6 left-6 right-6">
+                        <div class="px-3 py-1 bg-nano-accent/20 backdrop-blur-md rounded border border-nano-accent/30 text-nano-accent text-xs font-space font-bold inline-block mb-2">Focus</div>
+                        <h4 class="text-white font-medium text-lg">Applied Nanoscience</h4>
+                    </div>
+                </div>
+            </div>
 
-            // Add some smaller "sparkle" doodles
-            for (let j = 0; j < 20; j++) {
-                const sparkle = document.createElement('div');
-                sparkle.className = 'absolute text-purple-300 opacity-30';
-                sparkle.style.top = `${Math.random() * 100}%`;
-                sparkle.style.left = `${Math.random() * 100}%`;
-                sparkle.style.fontSize = `${Math.random() * 20 + 10}px`;
-                sparkle.innerText = Math.random() > 0.5 ? '✦' : '✧';
-                container.appendChild(sparkle);
-            }
-        }
+            <!-- Content Column -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Summary Profile -->
+                <div class="glass-panel rounded-3xl p-8 md:p-10 reveal" style="transition-delay: 100ms;">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-full bg-nano-accent/20 flex items-center justify-center border border-nano-accent/50">
+                            <i class="fa-solid fa-user-astronaut text-xl text-nano-accent"></i>
+                        </div>
+                        <h3 class="text-2xl font-space font-semibold text-white">Mission Statement</h3>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed text-lg mb-6">
+                        I am a first-year M.Sc. Nanotechnology student primarily interested in space technology and exploration. I am working on building a solid foundation in <strong class="text-white">quantum sensing</strong> and <strong class="text-white">functional nanomaterials</strong>, focusing on their applications to aerospace engineering and deep space environments.
+                    </p>
+                    <p class="text-gray-300 leading-relaxed text-lg border-l-2 border-nano-accent/50 pl-4 italic">
+                        "My B.Sc. in Forensic Science instilled a strict discipline in analytical and procedural methods; my current academic path is fully devoted to translating those rigorous methodologies into the advancement of nanoscience for the space sector."
+                    </p>
+                </div>
+                
+                <!-- Skills & Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal" style="transition-delay: 200ms;">
+                    <!-- Top Skills -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h4 class="font-space text-xl font-semibold mb-4 text-white flex items-center gap-2">
+                            <i class="fa-solid fa-microchip text-nano-accent"></i> Top Skills
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">Analytical Skills</span><span class="text-nano-accent">95%</span></div>
+                                <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-gradient-to-r from-blue-600 to-nano-accent h-2 rounded-full" style="width: 95%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">Research Skills</span><span class="text-nano-accent">90%</span></div>
+                                <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-gradient-to-r from-blue-600 to-nano-accent h-2 rounded-full" style="width: 90%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1"><span class="text-gray-300">Document Drafting</span><span class="text-nano-accent">85%</span></div>
+                                <div class="w-full bg-gray-800 rounded-full h-2"><div class="bg-gradient-to-r from-blue-600 to-nano-accent h-2 rounded-full" style="width: 85%"></div></div>
+                            </div>
+                        </div>
+                    </div>
 
-        window.onload = () => {
-            const page = document.querySelector('.scrapbook-page');
-            page.style.transform = `rotate(${(Math.random() - 0.5) * 1}deg)`;
-            drawBackgroundFlowers();
-            checkScroll();
+                    <!-- Languages -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h4 class="font-space text-xl font-semibold mb-4 text-white flex items-center gap-2">
+                            <i class="fa-solid fa-language text-nano-accent"></i> Languages
+                        </h4>
+                        <div class="flex flex-col gap-3">
+                            <span class="px-4 py-2 bg-nano-800/80 border border-gray-700 rounded-lg text-sm text-gray-300 w-full"><strong class="text-white">Kannada</strong> <span class="text-gray-400 float-right">Native/Bilingual</span></span>
+                            <span class="px-4 py-2 bg-nano-800/80 border border-gray-700 rounded-lg text-sm text-gray-300 w-full"><strong class="text-white">Hindi</strong> <span class="text-gray-400 float-right">Professional</span></span>
+                            <span class="px-4 py-2 bg-nano-800/80 border border-gray-700 rounded-lg text-sm text-gray-300 w-full"><strong class="text-white">English</strong> <span class="text-gray-400 float-right">Professional</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Experience Section -->
+<section id="experience" class="py-24 relative z-10 bg-nano-900/40 backdrop-blur-sm border-y border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16 reveal">
+            <h2 class="text-3xl md:text-5xl font-space font-bold text-white mb-4">Analytical <span class="text-nano-accent">Experience</span></h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">A background rooted in meticulous investigation, evidence processing, and procedural protocols—foundational skills translating into precision nanoscience research.</p>
+            <div class="h-1 w-20 bg-nano-accent mx-auto rounded-full mt-6"></div>
+        </div>
+        
+        <div class="relative wrap overflow-hidden p-4 md:p-10 h-full">
+            <!-- Vertical Line -->
+            <div class="absolute border-opacity-20 border-nano-accent h-full border-l-2 left-4 md:left-1/2 md:-ml-1 top-0 hidden sm:block"></div>
+            
+            <!-- Experience 1 -->
+            <div class="mb-12 flex justify-between items-center w-full sm:flex-row flex-col reveal group">
+                <div class="order-1 sm:w-5/12"></div>
+                <div class="z-20 flex items-center order-1 bg-nano-900 shadow-xl w-10 h-10 rounded-full timeline-dot border-2 border-nano-accent absolute left-4 sm:left-1/2 sm:-translate-x-1/2 transform transition-transform group-hover:scale-125 group-hover:bg-nano-accent">
+                    <h1 class="mx-auto font-semibold text-lg text-white group-hover:text-nano-900"><i class="fa-solid fa-fingerprint"></i></h1>
+                </div>
+                <div class="order-1 glass-card rounded-2xl w-full sm:w-5/12 px-6 py-6 pl-14 sm:pl-6 ml-4 sm:ml-0 mt-6 sm:mt-0 relative">
+                    <div class="absolute sm:hidden border-opacity-20 border-nano-accent h-full border-l-2 left-[-16px] top-0"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold font-space text-xl text-white">Student Intern</h3>
+                        <span class="text-xs font-semibold px-3 py-1 bg-nano-accent/20 text-nano-accent rounded-full border border-nano-accent/30">May 2026</span>
+                    </div>
+                    <h4 class="text-md text-gray-400 mb-4 font-medium flex items-center gap-2"><i class="fa-solid fa-building-shield"></i> Fingerprint Bureau, Mangaluru Police</h4>
+                    <p class="text-sm leading-relaxed text-gray-300">
+                        Worked on fingerprint pattern identification, Henry Classification System, latent print development using powder and chemical methods, and chance print recovery from crime scenes.
+                        <br><br>
+                        Utilized actual case records, differentiating practical application from practice samples. Discussed AFIS and NAFIS systems for retrieving prints of deceased individuals and identifying forged prints.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Experience 2 -->
+            <div class="mb-12 flex justify-between items-center w-full sm:flex-row-reverse flex-col reveal group" style="transition-delay: 100ms;">
+                <div class="order-1 sm:w-5/12"></div>
+                <div class="z-20 flex items-center order-1 bg-nano-900 shadow-xl w-10 h-10 rounded-full timeline-dot border-2 border-nano-accent absolute left-4 sm:left-1/2 sm:-translate-x-1/2 transform transition-transform group-hover:scale-125 group-hover:bg-nano-accent">
+                    <h1 class="mx-auto font-semibold text-lg text-white group-hover:text-nano-900"><i class="fa-solid fa-laptop-code"></i></h1>
+                </div>
+                <div class="order-1 glass-card rounded-2xl w-full sm:w-5/12 px-6 py-6 pl-14 sm:pl-6 ml-4 sm:ml-0 mt-6 sm:mt-0 relative">
+                    <div class="absolute sm:hidden border-opacity-20 border-nano-accent h-full border-l-2 left-[-16px] top-0"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold font-space text-xl text-white">Student Intern</h3>
+                        <span class="text-xs font-semibold px-3 py-1 bg-nano-accent/20 text-nano-accent rounded-full border border-nano-accent/30">Mar - Apr 2026</span>
+                    </div>
+                    <h4 class="text-md text-gray-400 mb-4 font-medium flex items-center gap-2"><i class="fa-solid fa-network-wired"></i> CEN Police Station, Mangaluru</h4>
+                    <p class="text-sm leading-relaxed text-gray-300">
+                        Covered cybercrime handling from complaint to investigation. Gained exposure to financial frauds (AEPS misuse, SIM cloning, phishing, loan apps, cryptocurrency) and IT Act sections.
+                        <br><br>
+                        Learned digital evidence extraction and utilization of platforms like the 1930 Cyber Helpline and CEIR Portal. Understood the critical importance of the "golden hour" in cyber fraud reporting.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Experience 3 -->
+            <div class="mb-12 flex justify-between items-center w-full sm:flex-row flex-col reveal group" style="transition-delay: 200ms;">
+                <div class="order-1 sm:w-5/12"></div>
+                <div class="z-20 flex items-center order-1 bg-nano-900 shadow-xl w-10 h-10 rounded-full timeline-dot border-2 border-nano-accent absolute left-4 sm:left-1/2 sm:-translate-x-1/2 transform transition-transform group-hover:scale-125 group-hover:bg-nano-accent">
+                    <h1 class="mx-auto font-semibold text-lg text-white group-hover:text-nano-900"><i class="fa-solid fa-magnifying-glass-chart"></i></h1>
+                </div>
+                <div class="order-1 glass-card rounded-2xl w-full sm:w-5/12 px-6 py-6 pl-14 sm:pl-6 ml-4 sm:ml-0 mt-6 sm:mt-0 relative">
+                    <div class="absolute sm:hidden border-opacity-20 border-nano-accent h-full border-l-2 left-[-16px] top-0"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold font-space text-xl text-white">Student Intern</h3>
+                        <span class="text-xs font-semibold px-3 py-1 bg-nano-accent/20 text-nano-accent rounded-full border border-nano-accent/30">Mar 2026</span>
+                    </div>
+                    <h4 class="text-md text-gray-400 mb-4 font-medium flex items-center gap-2"><i class="fa-solid fa-file-shield"></i> City Crime Records Bureau</h4>
+                    <ul class="text-sm leading-relaxed text-gray-300 space-y-2 list-disc pl-4 marker:text-nano-accent">
+                        <li><strong>Crime Scene Management:</strong> Understood SOCO protocols for perimeter security and chain of custody.</li>
+                        <li><strong>SOP Analysis:</strong> Studied procedures for Ballistics (striation/GSR), Toxicology, and Questioned Documents.</li>
+                        <li><strong>Legal Framework:</strong> Analyzed forensic mandates under BNSS 2023 and expert testimony impacts in trials.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Experience 4 -->
+            <div class="flex justify-between items-center w-full sm:flex-row-reverse flex-col reveal group" style="transition-delay: 300ms;">
+                <div class="order-1 sm:w-5/12"></div>
+                <div class="z-20 flex items-center order-1 bg-nano-900 shadow-xl w-10 h-10 rounded-full timeline-dot border-2 border-nano-accent absolute left-4 sm:left-1/2 sm:-translate-x-1/2 transform transition-transform group-hover:scale-125 group-hover:bg-nano-accent">
+                    <h1 class="mx-auto font-semibold text-lg text-white group-hover:text-nano-900"><i class="fa-solid fa-building"></i></h1>
+                </div>
+                <div class="order-1 glass-card rounded-2xl w-full sm:w-5/12 px-6 py-6 pl-14 sm:pl-6 ml-4 sm:ml-0 mt-6 sm:mt-0 relative">
+                    <div class="absolute sm:hidden border-opacity-20 border-nano-accent h-full border-l-2 left-[-16px] top-0"></div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold font-space text-xl text-white">Internship Trainee</h3>
+                        <span class="text-xs font-semibold px-3 py-1 bg-nano-accent/20 text-nano-accent rounded-full border border-nano-accent/30">Jan - Feb 2026</span>
+                    </div>
+                    <h4 class="text-md text-gray-400 mb-4 font-medium flex items-center gap-2"><i class="fa-solid fa-location-dot"></i> Code F Solutions Pvt Ltd, Nagpur</h4>
+                    <ul class="text-sm leading-relaxed text-gray-300 space-y-2 list-disc pl-4 marker:text-nano-accent">
+                        <li>Completed offline internship on the technical and procedural world of forensics.</li>
+                        <li>Hands-on experience in Fingerprint Examination and Crime Scene Investigation (CSI) techniques.</li>
+                        <li>Understanding of Questioned Document Analysis and Courtroom Procedures.</li>
+                        <li>Shadowed Corporate Forensics involving live insurance claim investigation cases.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Education Section -->
+<section id="education" class="py-24 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            
+            <!-- Education Column -->
+            <div>
+                <div class="flex items-center gap-4 mb-10 reveal">
+                    <i class="fa-solid fa-graduation-cap text-3xl text-nano-accent"></i>
+                    <h2 class="text-3xl md:text-4xl font-space font-bold text-white">Academic <span class="text-nano-accent">Background</span></h2>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Masters -->
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-l-nano-accent reveal relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-nano-accent/10 rounded-full blur-[30px] group-hover:bg-nano-accent/30 transition-colors"></div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold font-space text-xl text-white">Master of Science, Nanotechnology</h3>
+                            <span class="text-xs font-semibold px-2 py-1 bg-gray-800 text-gray-300 rounded whitespace-nowrap">Aug 2026 - 2028</span>
+                        </div>
+                        <h4 class="text-nano-accent font-medium mb-3">National Forensic Sciences University (NFSU)</h4>
+                        <p class="text-sm text-gray-400">Specializing in functional nanomaterials and quantum sensing, steering towards aerospace and defense implementations.</p>
+                    </div>
+
+                    <!-- Bachelors -->
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-l-blue-500 reveal relative overflow-hidden group" style="transition-delay: 100ms;">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold font-space text-xl text-white">Bachelor of Science (BS), Forensic Science</h3>
+                            <span class="text-xs font-semibold px-2 py-1 bg-gray-800 text-gray-300 rounded whitespace-nowrap">Jun 2023 - Aug 2026</span>
+                        </div>
+                        <h4 class="text-blue-400 font-medium mb-3">Yenepoya University</h4>
+                        <p class="text-sm text-gray-400">Developed rigorous analytical frameworks, procedural precision, and scientific methodology.</p>
+                    </div>
+
+                    <!-- High School -->
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-l-gray-500 reveal relative overflow-hidden group" style="transition-delay: 200ms;">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold font-space text-xl text-white">PUC, Science</h3>
+                            <span class="text-xs font-semibold px-2 py-1 bg-gray-800 text-gray-300 rounded whitespace-nowrap">Jun 2016 - May 2023</span>
+                        </div>
+                        <h4 class="text-gray-300 font-medium">Jawahar Navodaya Vidyalaya (JNV)</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certifications Column -->
+            <div>
+                <div class="flex items-center gap-4 mb-10 reveal" style="transition-delay: 100ms;">
+                    <i class="fa-solid fa-certificate text-3xl text-nano-accent"></i>
+                    <h2 class="text-3xl md:text-4xl font-space font-bold text-white">Certifications & <span class="text-nano-accent">Conferences</span></h2>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-3xl reveal border border-nano-accent/20 h-full flex flex-col justify-center items-center text-center relative overflow-hidden" style="transition-delay: 200ms;">
+                    <!-- Ambient glow -->
+                    <div class="absolute inset-0 bg-gradient-to-b from-nano-accent/5 to-transparent pointer-events-none"></div>
+                    
+                    <div class="w-20 h-20 bg-nano-900 border border-nano-accent/30 rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(6,182,212,0.3)]">
+                        <i class="fa-solid fa-award text-3xl text-nano-accent"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-space font-bold text-white mb-4">Manipal International Forensic Conference</h3>
+                    <div class="inline-block px-4 py-1.5 rounded-full border border-nano-accent/30 bg-nano-accent/10 text-nano-accent text-sm font-space tracking-wide mb-4">
+                        Year: 2025
+                    </div>
+                    <p class="text-gray-400 mt-4 leading-relaxed">
+                        Participated in discussions and presentations encompassing modern forensic techniques, aligning cross-disciplinary knowledge that builds a stronger foundation for meticulous scientific research in nanoscience.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-20 relative z-10 border-t border-white/5 bg-gradient-to-b from-transparent to-nano-900/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-card rounded-3xl p-10 md:p-16 text-center reveal border border-nano-accent/20 relative overflow-hidden">
+            <!-- Decorative Background Elements -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-nano-accent/10 rounded-full blur-[80px]"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 bg-blue-600/10 rounded-full blur-[80px]"></div>
+
+            <h2 class="text-3xl md:text-5xl font-space font-bold text-white mb-6 relative z-10">Initiate <span class="text-nano-accent">Contact</span></h2>
+            <p class="text-gray-300 text-lg max-w-2xl mx-auto mb-10 relative z-10">
+                Interested in collaborations regarding aerospace, quantum sensing, or defense applications of functional nanomaterials? Let's connect.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 relative z-10">
+                <!-- Email -->
+                <a href="mailto:thanushkini06@gmail.com" class="flex flex-col items-center p-6 bg-nano-800/50 rounded-2xl border border-white/5 hover:border-nano-accent/50 hover:bg-nano-800 transition-all group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-envelope text-xl text-nano-accent"></i>
+                    </div>
+                    <h4 class="font-medium text-white mb-1">Email</h4>
+                    <p class="text-sm text-gray-400 group-hover:text-gray-300">thanushkini06@gmail.com</p>
+                </a>
+                
+                <!-- Phone -->
+                <a href="tel:+917625032973" class="flex flex-col items-center p-6 bg-nano-800/50 rounded-2xl border border-white/5 hover:border-nano-accent/50 hover:bg-nano-800 transition-all group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-phone text-xl text-nano-accent"></i>
+                    </div>
+                    <h4 class="font-medium text-white mb-1">Mobile</h4>
+                    <p class="text-sm text-gray-400 group-hover:text-gray-300">+91 7625032973</p>
+                </a>
+                
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/thanushkini" target="_blank" class="flex flex-col items-center p-6 bg-nano-800/50 rounded-2xl border border-white/5 hover:border-nano-accent/50 hover:bg-nano-800 transition-all group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-brands fa-linkedin-in text-xl text-nano-accent"></i>
+                    </div>
+                    <h4 class="font-medium text-white mb-1">LinkedIn</h4>
+                    <p class="text-sm text-gray-400 group-hover:text-gray-300">in/thanushkini</p>
+                </a>
+            </div>
+
+            <!-- Resume Download Button -->
+            <div class="relative z-10 flex justify-center">
+                <button id="copyUrlBtn" class="flex items-center gap-3 px-6 py-3 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors text-sm text-gray-300 group">
+                    <i class="fa-solid fa-link text-gray-400 group-hover:text-white"></i>
+                    Portfolio: thanushkini.me
+                </button>
+            </div>
+            <!-- Alert box container (hidden by default) -->
+            <div id="msgBox" class="fixed bottom-5 right-5 bg-nano-accent text-nano-900 px-4 py-3 rounded shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 font-medium">
+                URL copied to clipboard!
+            </div>
+        </div>
+    </div>
+    
+    <footer class="mt-20 border-t border-white/10 pt-8 pb-8 text-center text-gray-500 text-sm">
+        <p>&copy; 2026 Thanush Kini. Synthesized in the Quantum Realm.</p>
+        <p class="mt-2"><i class="fa-solid fa-location-dot mr-1"></i> Gandhinagar, Gujarat, India</p>
+    </footer>
+</section>
+
+<!-- Three.js for 3D Background Network -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    
+    // --- UI Interactions ---
+
+    // Mobile Menu Toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+    
+    mobileBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+    });
+
+    // Copy URL functionality (No alerts as per rules)
+    const copyBtn = document.getElementById('copyUrlBtn');
+    const msgBox = document.getElementById('msgBox');
+    
+    copyBtn.addEventListener('click', () => {
+        try {
+            // Create temporary textarea for copying
+            const el = document.createElement('textarea');
+            el.value = 'https://thanushkini.me';
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            // Show message box
+            msgBox.style.transform = 'translateY(0)';
+            msgBox.style.opacity = '1';
+            
+            setTimeout(() => {
+                msgBox.style.transform = 'translateY(20px)';
+                msgBox.style.opacity = '0';
+            }, 3000);
+        } catch (err) {
+            console.error('Failed to copy', err);
         }
-    </script>
+    });
+
+    // Intersection Observer for Scroll Animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px"
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.reveal').forEach(el => {
+        observer.observe(el);
+    });
+
+    // Navbar Blur Effect on Scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) {
+            navbar.classList.add('shadow-lg', 'bg-nano-900/80');
+            navbar.classList.remove('border-b-0');
+        } else {
+            navbar.classList.remove('shadow-lg', 'bg-nano-900/80');
+            navbar.classList.add('border-b-0');
+        }
+    });
+
+    // --- Three.js Background Logic ---
+    
+    let scene, camera, renderer, particles, linesMesh;
+    const particleCount = 150;
+    const maxDistance = 40;
+    
+    function initThreeJS() {
+        const container = document.getElementById('canvas-container');
+        
+        // Scene setup
+        scene = new THREE.Scene();
+        
+        // Camera setup
+        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1000);
+        camera.position.z = 100;
+        
+        // Renderer setup
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+        
+        // Particle Material (Nodes)
+        const pMaterial = new THREE.PointsMaterial({
+            color: 0x06b6d4, // Tailwind cyan-500
+            size: 1.5,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        
+        // Geometry for Particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        const particleVelocities = [];
+        
+        // Randomly place particles
+        for (let i = 0; i < particleCount; i++) {
+            // Spread particles across a wide area
+            particlePositions[i * 3] = (Math.random() - 0.5) * 300;     // x
+            particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 300; // y
+            particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 150; // z
+            
+            // Random velocity for gentle drifting (Brownian-like motion for nano effect)
+            particleVelocities.push({
+                x: (Math.random() - 0.5) * 0.2,
+                y: (Math.random() - 0.5) * 0.2,
+                z: (Math.random() - 0.5) * 0.2
+            });
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        particles = new THREE.Points(particlesGeometry, pMaterial);
+        scene.add(particles);
+        
+        // Lines Material (Bonds/Network)
+        const lMaterial = new THREE.LineBasicMaterial({
+            color: 0x38bdf8, // Light blue
+            transparent: true,
+            opacity: 0.15,
+            blending: THREE.AdditiveBlending
+        });
+        
+        // Line Geometry - preallocate space for max possible connections
+        // Using a dynamic buffer geometry
+        const maxLines = particleCount * particleCount;
+        const linePositions = new Float32Array(maxLines * 6);
+        const lineGeometry = new THREE.BufferGeometry();
+        lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+        
+        linesMesh = new THREE.LineSegments(lineGeometry, lMaterial);
+        scene.add(linesMesh);
+        
+        // Mouse Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+        
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.05;
+            mouseY = (event.clientY - windowHalfY) * 0.05;
+        });
+
+        // Window resize handler
+        window.addEventListener('resize', onWindowResize, false);
+        
+        // Start animation loop
+        animate();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Smoothly move camera based on mouse (parallax effect)
+            targetX = mouseX * 0.5;
+            targetY = mouseY * 0.5;
+            camera.position.x += (targetX - camera.position.x) * 0.02;
+            camera.position.y += (-targetY - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            
+            // Update particle positions
+            const positions = particles.geometry.attributes.position.array;
+            
+            for (let i = 0; i < particleCount; i++) {
+                // Update position by velocity
+                positions[i * 3] += particleVelocities[i].x;
+                positions[i * 3 + 1] += particleVelocities[i].y;
+                positions[i * 3 + 2] += particleVelocities[i].z;
+                
+                // Boundary check (wrap around like an infinite space)
+                const bounds = 150;
+                if (positions[i * 3] > bounds) positions[i * 3] = -bounds;
+                if (positions[i * 3] < -bounds) positions[i * 3] = bounds;
+                if (positions[i * 3 + 1] > bounds) positions[i * 3 + 1] = -bounds;
+                if (positions[i * 3 + 1] < -bounds) positions[i * 3 + 1] = bounds;
+                if (positions[i * 3 + 2] > 75) positions[i * 3 + 2] = -75;
+                if (positions[i * 3 + 2] < -75) positions[i * 3 + 2] = 75;
+            }
+            particles.geometry.attributes.position.needsUpdate = true;
+            
+            // Update connections (lines)
+            let vertexIndex = 0;
+            const linePos = linesMesh.geometry.attributes.position.array;
+            
+            for (let i = 0; i < particleCount; i++) {
+                for (let j = i + 1; j < particleCount; j++) {
+                    const dx = positions[i * 3] - positions[j * 3];
+                    const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+                    const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+                    const distSq = dx*dx + dy*dy + dz*dz;
+                    
+                    if (distSq < maxDistance * maxDistance) {
+                        // Draw line between i and j
+                        linePos[vertexIndex++] = positions[i * 3];
+                        linePos[vertexIndex++] = positions[i * 3 + 1];
+                        linePos[vertexIndex++] = positions[i * 3 + 2];
+                        
+                        linePos[vertexIndex++] = positions[j * 3];
+                        linePos[vertexIndex++] = positions[j * 3 + 1];
+                        linePos[vertexIndex++] = positions[j * 3 + 2];
+                    }
+                }
+            }
+            
+            // Hide unused lines by setting remaining vertices to 0
+            for(let i = vertexIndex; i < maxLines * 6; i++) {
+                linePos[i] = 0;
+            }
+            
+            linesMesh.geometry.attributes.position.needsUpdate = true;
+            linesMesh.geometry.setDrawRange(0, vertexIndex / 3);
+            
+            // Slowly rotate the entire scene
+            scene.rotation.y += 0.001;
+            scene.rotation.x += 0.0005;
+            
+            renderer.render(scene, camera);
+        }
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+    }
+    
+    // Ensure Three.js initializes only after the window has fully loaded
+    window.onload = function() {
+        initThreeJS();
+    };
+
+</script>
 </body>
 </html>
